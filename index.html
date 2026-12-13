@@ -285,7 +285,15 @@ $('gen').onclick = () => {
   let remaining = n, estTotal = 0;
 
   for (let i = 0; i < n; i++) {
-    const w = new Worker('worker.js');
+    let w;
+    try {
+      w = new Worker('worker.js');
+    } catch (e) {
+      $('status').textContent = 'worker blocked — run me over http:// (python3 -m http.server 8000), file:// can\'t spawn workers';
+      finish(0, 'error');
+      return;
+    }
+    w.onerror = e => { $('status').textContent = 'worker died: ' + (e.message || 'unknown'); finish(0, 'error'); };
     w.onmessage = e => {
       const m = e.data;
       if (m.type === 'estimate') { estTotal = m.total; $('status').textContent = `est. ~${m.total.toLocaleString()} candidates (before dedupe)`; }
@@ -318,7 +326,14 @@ $('pause').onclick = () => {
 $('preview').onclick = () => {
   const c = cfg();
   if (!c.mask && !c.words.length) { $('status').textContent = 'the dictionary is hungry — feed it some base words or a mask first'; return; }
-  const w = new Worker('worker.js');
+  let w;
+  try {
+    w = new Worker('worker.js');
+  } catch (e) {
+    $('status').textContent = 'worker blocked — run me over http:// (python3 -m http.server 8000), file:// can\'t spawn workers';
+    return;
+  }
+  w.onerror = e => { $('status').textContent = 'worker died: ' + (e.message || 'unknown'); };
   w.onmessage = e => {
     const m = e.data;
     if (m.type === 'chunk') {

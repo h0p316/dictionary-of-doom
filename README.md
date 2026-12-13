@@ -30,7 +30,8 @@ python3 -m http.server 8000
 # → http://localhost:8000
 ```
 
-Or double-click `index.html`. That's it. That's the DevOps pipeline.
+That's it. That's the DevOps pipeline.
+(Yes, you *need* the server — browsers refuse to spawn Workers from `file://`. We don't make the rules.)
 
 ## ⚔️ Features
 
